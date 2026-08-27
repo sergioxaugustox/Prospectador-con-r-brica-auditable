@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Prospección — Despachos de arquitectura — Villahermosa, Tabasco</title>
+<style>
+  :root {
+    --bg: #f7f5f2;
+    --panel: #ffffff;
+    --ink: #1f2320;
+    --ink-soft: #5b615c;
+    --border: #e4e1da;
+    --accent: #2f5d4f;
+    --accent-soft: #e7efeb;
+    --baja: #9a9488;
+    --media: #b5842a;
+    --alta: #b5482f;
+    --conf-alta: #2f5d4f;
+    --conf-media: #b5842a;
+    --conf-baja: #9a3b3b;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 20px 80px; }
+  header.report {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 28px;
+  }
+  header.report h1 {
+    margin: 0 0 6px;
+    font-size: 1.5rem;
+    letter-spacing: -0.01em;
+  }
+  header.report .sub {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+  }
+  .stat-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .stat {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 10px 16px;
+    min-width: 140px;
+  }
+  .stat .n { font-size: 1.4rem; font-weight: 700; color: var(--accent); }
+  .stat .l { font-size: 0.78rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.04em; }
+  .notice {
+    margin-top: 18px;
+    padding: 12px 16px;
+    background: #fbf3e6;
+    border: 1px solid #ecd9b6;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    color: #6b4f1e;
+  }
+  table.prospects {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  table.prospects th {
+    text-align: left;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-soft);
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    background: #faf9f6;
+  }
+  table.prospects td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+    vertical-align: top;
+  }
+  table.prospects tr:last-child td { border-bottom: none; }
+  table.prospects tr.row { cursor: pointer; }
+  table.prospects tr.row:hover { background: #faf9f6; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #fff;
+  }
+  .badge.baja { background: var(--baja); }
+  .badge.media { background: var(--media); }
+  .badge.alta { background: var(--alta); }
+  .badge.conf-alta { background: var(--conf-alta); }
+  .badge.conf-media { background: var(--conf-media); }
+  .badge.conf-baja { background: var(--conf-baja); }
+  .badge.decisiva {
+    background: none;
+    color: var(--alta);
+    border: 1px solid var(--alta);
+    font-weight: 700;
+  }
+  .score-cell { font-family: var(--mono); font-weight: 600; }
+  .score-cell .cov { font-family: var(--mono); font-weight: 400; color: var(--ink-soft); font-size: 0.75em; display: block; }
+  .detail-row td {
+    background: #fbfaf8;
+    padding: 0;
+  }
+  .detail-inner { padding: 18px 24px 24px; display: none; }
+  .detail-row.open .detail-inner { display: block; }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .signal {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: var(--panel);
+    font-size: 0.83rem;
+  }
+  .signal.is-decisive { border-color: var(--alta); }
+  .signal .name { font-weight: 600; margin-bottom: 3px; }
+  .signal .val { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 1px 7px; border-radius: 5px; margin-bottom: 5px; }
+  .signal .val.true { background: #f4e3df; color: var(--alta); }
+  .signal .val.false { background: #e2ece5; color: var(--accent); }
+  .signal .val.null { background: #eee; color: var(--ink-soft); }
+  .signal .ev { color: var(--ink-soft); font-size: 0.8rem; }
+  .signal a { color: var(--accent); word-break: break-all; }
+  .meta-line { font-size: 0.83rem; color: var(--ink-soft); margin: 4px 0; }
+  .meta-line b { color: var(--ink); }
+  .msg-block {
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 0.87rem;
+    color: var(--ink);
+    white-space: pre-wrap;
+    position: relative;
+  }
+  .msg-block .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); font-weight: 700; display: block; margin-bottom: 8px; }
+  .msg-empty {
+    background: #f1f1ee;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+  .copy-btn {
+    margin-top: 10px;
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--accent);
+    background: var(--panel);
+    color: var(--accent);
+    cursor: pointer;
+  }
+  footer.note {
+    margin-top: 30px;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17181a;
+      --panel: #202224;
+      --ink: #ece9e4;
+      --ink-soft: #a2a49f;
+      --border: #33352f;
+      --accent: #6fae97;
+      --accent-soft: #223129;
+    }
+    .notice { background: #332a17; border-color: #4d3f20; color: #e3c48a; }
+    table.prospects th { background: #26282a; }
+    table.prospects tr.row:hover { background: #26282a; }
+    .detail-row td { background: #1b1c1e; }
+    .signal .val.true { background: #3a2422; color: #e08b76; }
+    .signal .val.false { background: #1e2f27; color: #7fc3a7; }
+    .signal .val.null { background: #2b2c2e; color: #a2a49f; }
+    .msg-empty { background: #232527; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="report">
+    <h1>Prospección — Despachos de arquitectura</h1>
+    <div class="sub">Zona: Villahermosa, Tabasco · Servicio: web · Fecha: 2026-08-26</div>
+    <div class="stat-row">
+      <div class="stat"><div class="n">15</div><div class="l">Encontrados</div></div>
+      <div class="stat"><div class="n">12</div><div class="l">Prioridad alta</div></div>
+      <div class="stat"><div class="n">0</div><div class="l">Prioridad media</div></div>
+      <div class="stat"><div class="n">3</div><div class="l">Prioridad baja</div></div>
+      <div class="stat"><div class="n">8</div><div class="l">Mensajes generados</div></div>
+      <div class="stat"><div class="n">4</div><div class="l">Sin contacto verificado</div></div>
+    </div>
+    <div class="notice">
+      <b>Nota metodológica:</b> descubrimiento vía WebSearch/WebFetch — sin MCP de Google Places disponible en esta
+      corrida, así que las señales #6 (ficha de Google Business), #7 (reseñas sin responder) y, en casi todos los
+      casos, #10 (redes inactivas) no pudieron verificarse. Bajo la rúbrica vigente, <b>score y cobertura se calculan
+      solo sobre señales evaluadas</b> (los <code>null</code> no cuentan ni suman ni restan), y la <b>señal decisiva
+      para web es #1 — Sin sitio web</b>: si está en true, el prospecto es prioridad alta aunque la cobertura sea
+      baja, porque es la premisa de la oferta, no una señal más en la suma. Por eso 12 de los 15 aparecen en
+      prioridad alta con cobertura de apenas 0.1–0.2 — el score de 100 en esos casos no significa "sitio perfecto
+      auditado", significa "lo poco que se pudo verificar apunta todo en la misma dirección: no tienen sitio".
+      Repetir la corrida con un MCP de Google Places daría más cobertura y confirmaría o descartaría señales
+      adicionales.
+    </div>
+  </header>
+
+  <table class="prospects" id="tbl">
+    <thead>
+      <tr>
+        <th>Despacho</th>
+        <th>Score / Cobertura</th>
+        <th>Prioridad</th>
+        <th>Confianza</th>
+        <th>Señal principal</th>
+        <th>Contacto</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <footer class="note">
+    Generado por el Kit de Prospección · datos crudos en el .json y .csv del mismo nombre en <code>salidas/</code>.
+  </footer>
+</div>
+
+<script>
+const DATA = [
+  {"nombre":"Rodríguez + Zermeño Arquitectura y Construcción, S.A. de C.V.","score":100,"cobertura":0.1,"decisiva":true,"prioridad":"alta","confianza":"media","confianza_motivo":"Teléfono solo confirmado en directorio de terceros (Guiatel), incompleto en el snippet obtenido, sin verificar en fuente propia","senal_principal":"Sin sitio web propio (solo Facebook con 4,027 seguidores y perfil de Homify)","telefono":"993 314 39xx (parcial)","correo":"","sitio":"","direccion":"Villahermosa, Tabasco (dirección exacta no encontrada)",
+   "mensaje":"Soy Sergio Collado, hago sitios web para despachos de arquitectura aquí en Villahermosa. Vi que tienen más de 4 mil personas siguiéndolos en Facebook, pero ese interés no tiene a dónde ir: no hay un lugar donde ver el catálogo completo o pedir una cita directo. Puedo armarles un ejemplo con su propia obra, sin compromiso, para que vean cómo se vería. ¿Les interesa?",
+   "senales":[
+    {"n":"1. Sin sitio web","v":true,"e":"Ninguna búsqueda dedicada arrojó dominio propio; presencia solo en Homify y Facebook (facebook.com/arquitecturarz, 4,027 seguidores)","u":"https://www.facebook.com/arquitecturarz/","d":true},
+    {"n":"2. Sin HTTPS","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"3. No responsive","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"4. Desactualizado","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"5. Sin título/meta","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"6. Sin ficha Google Business","v":null,"e":"No verificable con las herramientas disponibles","u":""},
+    {"n":"7. Reseñas sin responder","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"8. Sin formulario/WhatsApp","v":null,"e":"No se pudo leer el contenido de la página de Facebook para confirmar","u":""},
+    {"n":"9. Agenda solo teléfono","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"10. Redes inactivas","v":null,"e":"Página de Facebook con 4,027 seguidores, pero no se confirmó fecha del último post","u":"https://www.facebook.com/arquitecturarz/"}
+   ]},
+  {"nombre":"Arquitectos Elite","score":100,"cobertura":0.2,"decisiva":true,"prioridad":"alta","confianza":"alta","confianza_motivo":"Correo y teléfono consistentes entre el perfil propio del negocio en Homify y múltiples directorios independientes (Guiatel, Construex, Sección Amarilla)","senal_principal":"Sin sitio web propio; despacho premiado y con 6 proyectos documentados, sin presencia digital propia","telefono":"993 337 9761 / 993 330 4930","correo":"elite_arquitectos@hotmail.com","sitio":"","direccion":"Ave 27 de Febrero 2015-A, Col. Atasta de Serra, 86100 Villahermosa, Tabasco",
+   "mensaje":"Soy Sergio Collado, hago sitios web para despachos de arquitectura aquí en Villahermosa. Busqué su despacho y solo encontré un teléfono y un correo sueltos, nada de sitio propio. Con los años que llevan trabajando en Villahermosa, alguien que llegue por recomendación debería encontrar algo más que eso. Puedo armarle un ejemplo con su propia obra, sin compromiso. ¿Le interesa verlo?",
+   "senales":[
+    {"n":"1. Sin sitio web","v":true,"e":"Ninguna búsqueda dedicada arrojó dominio propio; presencia solo en Homify, Guiatel, Construex y Sección Amarilla","u":"https://www.homify.com.mx/profesionales/81375/elite-arquitectos","d":true},
+    {"n":"2. Sin HTTPS","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"3. No responsive","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"4. Desactualizado","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"5. Sin título/meta","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"6. Sin ficha Google Business","v":null,"e":"No verificable con las herramientas disponibles","u":""},
+    {"n":"7. Reseñas sin responder","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"8. Sin formulario/WhatsApp","v":true,"e":"Homify, Guiatel y Construex listan solo teléfono y correo en texto plano, sin WhatsApp ni formulario","u":"https://www.homify.com.mx/profesionales/81375/elite-arquitectos"},
+    {"n":"9. Agenda solo teléfono","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"10. Redes inactivas","v":null,"e":"No se encontró perfil de redes sociales propio","u":""}
+   ]},
+  {"nombre":"Prats Riestra Pablo Eduardo (Arq.)","score":100,"cobertura":0.2,"decisiva":true,"prioridad":"alta","confianza":"media","confianza_motivo":"Teléfono consistente en cuatro directorios de terceros independientes, pero no confirmado en fuente propia (sin sitio ni redes)","senal_principal":"Sin sitio web propio; negocio activo desde 1974, sin presencia digital","telefono":"993 312 1580 / 993 314 2770","correo":"","sitio":"","direccion":"José Martí 101, Col. Florida/Lidia Esther, Villahermosa, Tabasco",
+   "mensaje":"Soy Sergio Collado, hago sitios web para despachos de arquitectura aquí en Villahermosa. Vi que llevan desde 1974 trabajando en la ciudad, pero no encontré sitio propio — solo un teléfono suelto. Con esa trayectoria, alguien que los busque por su nombre debería encontrar más que eso. Puedo armarle un ejemplo con su propia obra, sin compromiso. ¿Le interesa verlo?",
+   "senales":[
+    {"n":"1. Sin sitio web","v":true,"e":"No se encontró dominio propio en ninguna búsqueda; solo aparece en Citiservi, Cylex, Obra México y Sección Amarilla","u":"https://obramexico.com/empresa-prats-riestra-pablo-eduardo-em-villahermosa-4534","d":true},
+    {"n":"2. Sin HTTPS","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"3. No responsive","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"4. Desactualizado","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"5. Sin título/meta","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"6. Sin ficha Google Business","v":null,"e":"No verificable con las herramientas disponibles","u":""},
+    {"n":"7. Reseñas sin responder","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"8. Sin formulario/WhatsApp","v":true,"e":"Los cuatro directorios revisados listan únicamente números telefónicos, sin WhatsApp ni formulario","u":"https://www.citiservi.com.mx/tabasco/prats-riestra-pablo-arq-villahermosa__272488_15197.html"},
+    {"n":"9. Agenda solo teléfono","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"10. Redes inactivas","v":null,"e":"No se encontró perfil de redes sociales","u":""}
+   ]},
+  {"nombre":"Centurión Hidalgo Agustín (Arq.)","score":100,"cobertura":0.1,"decisiva":true,"prioridad":"alta","confianza":"media","confianza_motivo":"Teléfono solo confirmado en Sección Amarilla; identidad de la persona corroborada por una nota periodística independiente","senal_principal":"Sin sitio web propio; ponente del Colegio de Arquitectos Tabasqueños","telefono":"993 312 2892","correo":"","sitio":"","direccion":"Ave Pages Llergo 126, Nueva Villahermosa, Villahermosa, Tabasco",
+   "mensaje":"Soy Sergio Collado, hago sitios web para despachos de arquitectura aquí en Villahermosa. Lo vi participar como ponente en un foro de arquitectura, pero no encontré sitio ni forma de contactarlo en línea — quien lo busque después de esa nota no tiene a dónde llegar. Puedo armarle un ejemplo con su propia obra, sin compromiso. ¿Le interesa verlo?",
+   "senales":[
+    {"n":"1. Sin sitio web","v":true,"e":"No se encontró dominio propio; identidad confirmada como ponente del Foro Nacional de Arquitectura del Colegio de Arquitectos Tabasqueños","u":"https://www.xevt.com/entrevistas/villahermosa-se-quedo-en-el-tiempo-desde-hace-anos-colegio-de-arquitectos/393351","d":true},
+    {"n":"2. Sin HTTPS","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"3. No responsive","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"4. Desactualizado","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"5. Sin título/meta","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"6. Sin ficha Google Business","v":null,"e":"No verificable con las herramientas disponibles","u":""},
+    {"n":"7. Reseñas sin responder","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"8. Sin formulario/WhatsApp","v":null,"e":"No se encontró evidencia suficiente","u":""},
+    {"n":"9. Agenda solo teléfono","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"10. Redes inactivas","v":null,"e":"No se encontró perfil de redes sociales","u":""}
+   ]},
+  {"nombre":"Rodríguez Tirado Carlos (Arq.)","score":100,"cobertura":0.1,"decisiva":true,"prioridad":"alta","confianza":"media","confianza_motivo":"Teléfono de Sección Amarilla; el nombre coincide con un registro de perito valuador del TSJ Tabasco","senal_principal":"Sin sitio web propio","telefono":"993 380 0118","correo":"","sitio":"","direccion":"Carretera Reforma 34, Río Viejo, Villahermosa, Tabasco",
+   "mensaje":"Soy Sergio Collado, hago sitios web para despachos de arquitectura aquí en Villahermosa. Busqué su despacho en Río Viejo y no encontré sitio propio, solo un teléfono. Puedo armarle un ejemplo con su propia obra, sin compromiso, para que vea cómo se vería. ¿Le interesa?",
+   "senales":[
+    {"n":"1. Sin sitio web","v":true,"e":"No se encontró dominio propio","u":"https://www.seccionamarilla.com.mx/resultados/arquitectos-de/tabasco/1","d":true},
+    {"n":"2. Sin HTTPS","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"3. No responsive","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"4. Desactualizado","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"5. Sin título/meta","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"6. Sin ficha Google Business","v":null,"e":"No verificable con las herramientas disponibles","u":""},
+    {"n":"7. Reseñas sin responder","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"8. Sin formulario/WhatsApp","v":null,"e":"No se encontró evidencia suficiente","u":""},
+    {"n":"9. Agenda solo teléfono","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"10. Redes inactivas","v":null,"e":"No se encontró perfil de redes sociales","u":""}
+   ]},
+  {"nombre":"Arquitectónica (despacho local)","score":100,"cobertura":0.1,"decisiva":true,"prioridad":"alta","confianza":"media","confianza_motivo":"El directorio reporta dos números distintos para la misma dirección (variante 'Artquitectonica'); dato sin corroborar en fuente propia","senal_principal":"Sin sitio web propio","telefono":"993 352 0508 / 993 352 2014","correo":"","sitio":"","direccion":"Paseo Tabasco 519-C, Centro, Villahermosa, Tabasco",
+   "mensaje":"Soy Sergio Collado, hago sitios web para despachos de arquitectura aquí en Villahermosa. Busqué su despacho en Paseo Tabasco y no encontré sitio propio, solo un teléfono. Alguien que quiera ver sus proyectos antes de llamar no tiene dónde hacerlo. Puedo armarle un ejemplo con su propia obra, sin compromiso. ¿Le interesa verlo?",
+   "senales":[
+    {"n":"1. Sin sitio web","v":true,"e":"No se encontró dominio propio; la 'Arquitectonica' con presencia en redes localizada es la firma global de Miami, no este despacho","u":"https://www.seccionamarilla.com.mx/resultados/arquitectos-de/tabasco/1","d":true},
+    {"n":"2. Sin HTTPS","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"3. No responsive","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"4. Desactualizado","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"5. Sin título/meta","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"6. Sin ficha Google Business","v":null,"e":"No verificable con las herramientas disponibles","u":""},
+    {"n":"7. Reseñas sin responder","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"8. Sin formulario/WhatsApp","v":null,"e":"No se encontró evidencia suficiente","u":""},
+    {"n":"9. Agenda solo teléfono","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"10. Redes inactivas","v":null,"e":"No se encontró perfil de redes sociales propio","u":""}
+   ]},
+  {"nombre":"Arquetipo Soluciones Ideales, S.A. de C.V.","score":100,"cobertura":0.1,"decisiva":true,"prioridad":"alta","confianza":"media","confianza_motivo":"Teléfono de Sección Amarilla, sin corroborar en otra fuente","senal_principal":"Sin sitio web propio","telefono":"993 312 4408","correo":"","sitio":"","direccion":"Agapito Domínguez 270, Guayabal, Villahermosa, Tabasco",
+   "mensaje":"Soy Sergio Collado, hago sitios web para despachos de arquitectura aquí en Villahermosa. Busqué Arquetipo en Guayabal y no encontré sitio propio, solo un teléfono. Alguien que llegue por recomendación no tiene dónde ver el trabajo antes de decidir. Puedo armarle un ejemplo con su propia obra, sin compromiso. ¿Le interesa verlo?",
+   "senales":[
+    {"n":"1. Sin sitio web","v":true,"e":"No se encontró dominio propio","u":"https://www.seccionamarilla.com.mx/resultados/arquitectos-de/tabasco/1","d":true},
+    {"n":"2. Sin HTTPS","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"3. No responsive","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"4. Desactualizado","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"5. Sin título/meta","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"6. Sin ficha Google Business","v":null,"e":"No verificable con las herramientas disponibles","u":""},
+    {"n":"7. Reseñas sin responder","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"8. Sin formulario/WhatsApp","v":null,"e":"No se encontró evidencia suficiente","u":""},
+    {"n":"9. Agenda solo teléfono","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"10. Redes inactivas","v":null,"e":"No se encontró perfil de redes sociales","u":""}
+   ]},
+  {"nombre":"Ordoñana Ripoll Anaís Regina (Arq.)","score":100,"cobertura":0.1,"decisiva":true,"prioridad":"alta","confianza":"baja","confianza_motivo":"Solo aparece en una fuente (Sección Amarilla); no se pudo corroborar en ninguna otra fuente independiente","senal_principal":"Sin sitio web propio","telefono":"993 352 5924","correo":"","sitio":"","direccion":"Ave 27 de Febrero 1127, Centro, Villahermosa, Tabasco",
+   "mensaje":null,
+   "senales":[
+    {"n":"1. Sin sitio web","v":true,"e":"No se encontró dominio propio","u":"https://www.seccionamarilla.com.mx/resultados/arquitectos-de/tabasco/1","d":true},
+    {"n":"2. Sin HTTPS","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"3. No responsive","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"4. Desactualizado","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"5. Sin título/meta","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"6. Sin ficha Google Business","v":null,"e":"No verificable con las herramientas disponibles","u":""},
+    {"n":"7. Reseñas sin responder","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"8. Sin formulario/WhatsApp","v":null,"e":"No se encontró evidencia suficiente","u":""},
+    {"n":"9. Agenda solo teléfono","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"10. Redes inactivas","v":null,"e":"No se encontró perfil de redes sociales","u":""}
+   ]},
+  {"nombre":"Estar (despacho de arquitectura)","score":100,"cobertura":0.1,"decisiva":true,"prioridad":"alta","confianza":"baja","confianza_motivo":"Solo un directorio como fuente; la dirección se reportó de forma inconsistente entre búsquedas ('Florida' vs. 'Lidia Esther')","senal_principal":"Sin sitio web propio","telefono":"993 314 0555","correo":"","sitio":"","direccion":"José Martí 112, Local 2, Villahermosa, Tabasco",
+   "mensaje":null,
+   "senales":[
+    {"n":"1. Sin sitio web","v":true,"e":"No se encontró dominio propio ni redes sociales","u":"https://www.seccionamarilla.com.mx/resultados/arquitectos-de/tabasco/1","d":true},
+    {"n":"2. Sin HTTPS","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"3. No responsive","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"4. Desactualizado","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"5. Sin título/meta","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"6. Sin ficha Google Business","v":null,"e":"No verificable con las herramientas disponibles","u":""},
+    {"n":"7. Reseñas sin responder","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"8. Sin formulario/WhatsApp","v":null,"e":"No se encontró evidencia suficiente","u":""},
+    {"n":"9. Agenda solo teléfono","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"10. Redes inactivas","v":null,"e":"No se encontró perfil de redes sociales","u":""}
+   ]},
+  {"nombre":"D+D Arquitectura Construcción y Valuación","score":100,"cobertura":0.1,"decisiva":true,"prioridad":"alta","confianza":"baja","confianza_motivo":"Ni teléfono ni correo encontrados en ninguna fuente, solo dirección postal","senal_principal":"Sin sitio web propio","telefono":"","correo":"","sitio":"","direccion":"Calle Tres 312, Col. Reforma, Villahermosa, Tabasco",
+   "mensaje":null,
+   "senales":[
+    {"n":"1. Sin sitio web","v":true,"e":"No se encontró dominio propio","u":"https://villahermosa.infoisinfo.com.mx/busqueda/arquitectura","d":true},
+    {"n":"2. Sin HTTPS","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"3. No responsive","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"4. Desactualizado","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"5. Sin título/meta","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"6. Sin ficha Google Business","v":null,"e":"No verificable con las herramientas disponibles","u":""},
+    {"n":"7. Reseñas sin responder","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"8. Sin formulario/WhatsApp","v":null,"e":"No se encontró evidencia suficiente","u":""},
+    {"n":"9. Agenda solo teléfono","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"10. Redes inactivas","v":null,"e":"No se encontró perfil de redes sociales","u":""}
+   ]},
+  {"nombre":"Ark Studio","score":100,"cobertura":0.1,"decisiva":true,"prioridad":"alta","confianza":"baja","confianza_motivo":"El teléfono listado es idéntico al de otro registro distinto (Rodríguez Tirado Carlos) en la misma fuente; posible error de captura, no confiable sin corroborar","senal_principal":"Sin sitio web propio","telefono":"993 380 0118 (dato en conflicto)","correo":"","sitio":"","direccion":"Carretera a Reforma Km 2.5, Agraria, Villahermosa, Tabasco",
+   "mensaje":null,
+   "senales":[
+    {"n":"1. Sin sitio web","v":true,"e":"No se encontró dominio propio","u":"https://www.seccionamarilla.com.mx/resultados/arquitectos-de/tabasco/1","d":true},
+    {"n":"2. Sin HTTPS","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"3. No responsive","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"4. Desactualizado","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"5. Sin título/meta","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"6. Sin ficha Google Business","v":null,"e":"No verificable con las herramientas disponibles","u":""},
+    {"n":"7. Reseñas sin responder","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"8. Sin formulario/WhatsApp","v":null,"e":"No se encontró evidencia suficiente","u":""},
+    {"n":"9. Agenda solo teléfono","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"10. Redes inactivas","v":null,"e":"No se encontró perfil de redes sociales","u":""}
+   ]},
+  {"nombre":"Idea Arquitectos","score":89,"cobertura":0.2,"decisiva":true,"prioridad":"alta","confianza":"media","confianza_motivo":"Teléfono solo confirmado en Sección Amarilla (directorio de terceros), no verificado en Instagram/Facebook propio","senal_principal":"Sin sitio propio pese a 13K seguidores en Instagram — tráfico social sin punto de conversión propio","telefono":"993 315 9076","correo":"","sitio":"","direccion":"Calle Los Pinos 44-A, Guayabal, Villahermosa, Tabasco",
+   "mensaje":"Soy Sergio Collado, hago sitios web para despachos de arquitectura aquí en Villahermosa. Tienen 13 mil personas siguiéndolos en Instagram, pero nadie puede pedir una cotización ahí — se queda en el scroll. Puedo armarle un ejemplo con su propia obra, sin compromiso, para que vea cómo se vería en un sitio propio. ¿Le interesa?",
+   "senales":[
+    {"n":"1. Sin sitio web","v":true,"e":"No se encontró dominio propio; presencia activa solo en Instagram (@idea.arquitectos, 13K seguidores, 101 publicaciones) y Facebook","u":"https://www.instagram.com/idea.arquitectos/","d":true},
+    {"n":"2. Sin HTTPS","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"3. No responsive","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"4. Desactualizado","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"5. Sin título/meta","v":null,"e":"No aplica, sin sitio propio","u":""},
+    {"n":"6. Sin ficha Google Business","v":null,"e":"No verificable con las herramientas disponibles","u":""},
+    {"n":"7. Reseñas sin responder","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"8. Sin formulario/WhatsApp","v":null,"e":"No se revisó el enlace de contacto en la bio de Instagram","u":""},
+    {"n":"9. Agenda solo teléfono","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"10. Redes inactivas","v":false,"e":"Instagram con 13K seguidores y 101 publicaciones, indicador de actividad sostenida (no se confirmó fecha exacta del último post)","u":"https://www.instagram.com/idea.arquitectos/"}
+   ]},
+  {"nombre":"Deco Diseño (Arq. Cordero)","score":29,"cobertura":0.4,"decisiva":false,"prioridad":"baja","confianza":"alta","confianza_motivo":"Teléfono en Sección Amarilla y correo publicado en el propio sitio; el dominio del correo coincide con el nombre del arquitecto","senal_principal":"Plantilla sin actualizar (copyright 2023) y título genérico 'Inicio'","telefono":"993 283 0610","correo":"arqcordero17@hotmail.com","sitio":"https://arqcordero17.wixsite.com/deco","direccion":"Av. Aquiles Calderón Marchena 238, Col. Gaviotas Sur, Villahermosa, Tabasco",
+   "mensaje":null,
+   "senales":[
+    {"n":"1. Sin sitio web","v":false,"e":"Sitio propio activo (plataforma Wix)","u":"https://arqcordero17.wixsite.com/deco","d":true},
+    {"n":"2. Sin HTTPS","v":null,"e":"No confirmado en el fetch","u":""},
+    {"n":"3. No responsive","v":null,"e":"No confirmado en el fetch","u":""},
+    {"n":"4. Desactualizado","v":true,"e":"Pie de página muestra '© 2023 by Demi Watson' (plantilla Wix sin personalizar, 3 años)","u":"https://arqcordero17.wixsite.com/deco"},
+    {"n":"5. Sin título/meta","v":true,"e":"Title genérico: 'Inicio | DECO DISEÑO', sin meta description identificable","u":"https://arqcordero17.wixsite.com/deco"},
+    {"n":"6. Sin ficha Google Business","v":null,"e":"No verificable con las herramientas disponibles","u":""},
+    {"n":"7. Reseñas sin responder","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"8. Sin formulario/WhatsApp","v":false,"e":"Tiene botón 'Haz una CITA HOY' (formulario) y correo publicado","u":"https://arqcordero17.wixsite.com/deco"},
+    {"n":"9. Agenda solo teléfono","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"10. Redes inactivas","v":null,"e":"No se encontraron enlaces a redes sociales en el sitio; no confirma inactividad, solo ausencia de enlace","u":""}
+   ]},
+  {"nombre":"BLAU Design Studio","score":23,"cobertura":0.3,"decisiva":false,"prioridad":"baja","confianza":"alta","confianza_motivo":"Correo publicado directamente en el sitio propio","senal_principal":"Sitio desactualizado (copyright 2024, sin renovar en 2 años)","telefono":"","correo":"info@blaudesignstudio.com","sitio":"https://www.blaudesignstudio.com/","direccion":"Villahermosa, Tabasco (dirección exacta no encontrada)",
+   "mensaje":null,
+   "senales":[
+    {"n":"1. Sin sitio web","v":false,"e":"Sitio propio activo en blaudesignstudio.com","u":"https://www.blaudesignstudio.com/","d":true},
+    {"n":"2. Sin HTTPS","v":null,"e":"No confirmado en el fetch","u":""},
+    {"n":"3. No responsive","v":null,"e":"No confirmado en el fetch","u":""},
+    {"n":"4. Desactualizado","v":true,"e":"Pie de página muestra '© 2024 Creado por BLAU DESIGN STUDIO', 2 años sin renovar","u":"https://www.blaudesignstudio.com/"},
+    {"n":"5. Sin título/meta","v":null,"e":"Title tag no se pudo extraer del fetch","u":""},
+    {"n":"6. Sin ficha Google Business","v":null,"e":"No verificable con las herramientas disponibles","u":""},
+    {"n":"7. Reseñas sin responder","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"8. Sin formulario/WhatsApp","v":false,"e":"Correo institucional publicado y sección 'Contáctanos' con asesorías agendables","u":"https://www.blaudesignstudio.com/"},
+    {"n":"9. Agenda solo teléfono","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"10. Redes inactivas","v":null,"e":"Tiene Instagram y Facebook, no se confirmó fecha del último post","u":"https://www.facebook.com/blaudesignst/"}
+   ]},
+  {"nombre":"Coutiño & Ponce Arquitectos","score":21,"cobertura":0.4,"decisiva":false,"prioridad":"baja","confianza":"alta","confianza_motivo":"Correo y teléfono publicados en el propio sitio y confirmados en su Facebook oficial","senal_principal":"Sitio desactualizado (copyright 2024, sin renovar en 2 años)","telefono":"993 314 3422","correo":"arquitectos@coutinoponce.com","sitio":"https://www.coutinoponce.mx/","direccion":"Calle Pedro C. Colorado 107, Col. Municipal, 86090 Villahermosa, Tabasco",
+   "mensaje":null,
+   "senales":[
+    {"n":"1. Sin sitio web","v":false,"e":"Sitio propio activo en coutinoponce.mx","u":"https://www.coutinoponce.mx/","d":true},
+    {"n":"2. Sin HTTPS","v":null,"e":"No confirmado en el fetch","u":""},
+    {"n":"3. No responsive","v":null,"e":"No confirmado en el fetch","u":""},
+    {"n":"4. Desactualizado","v":true,"e":"Pie de página muestra '© 2024 BY COUTIÑO & PONCE', 2 años sin actualizar a la fecha de la auditoría","u":"https://www.coutinoponce.mx/"},
+    {"n":"5. Sin título/meta","v":false,"e":"Title tag descriptivo: 'Coutiño & Ponce Arquitectos | Arquitectura | Villahermosa, Tabasco, México'","u":"https://www.coutinoponce.mx/"},
+    {"n":"6. Sin ficha Google Business","v":null,"e":"No verificable con las herramientas disponibles","u":""},
+    {"n":"7. Reseñas sin responder","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"8. Sin formulario/WhatsApp","v":false,"e":"Tiene página de Contacto propia y correo institucional publicado","u":"https://www.coutinoponce.mx/contacto"},
+    {"n":"9. Agenda solo teléfono","v":null,"e":"No evaluado (peso 0 en web)","u":""},
+    {"n":"10. Redes inactivas","v":null,"e":"Tienen Instagram, Facebook y TikTok, pero no se confirmó fecha del último post","u":"https://www.facebook.com/arquitectos.coutinoponce/"}
+   ]}
+];
+
+const prioOrder = {alta: 0, media: 1, baja: 2};
+DATA.sort((a,b) => (prioOrder[a.prioridad] - prioOrder[b.prioridad]) || (b.score - a.score));
+
+const tbody = document.getElementById('tbody');
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function valBadge(v){
+  if (v === true) return '<span class="val true">SÍ</span>';
+  if (v === false) return '<span class="val false">NO</span>';
+  return '<span class="val null">N/D</span>';
+}
+
+DATA.forEach((p, idx) => {
+  const row = document.createElement('tr');
+  row.className = 'row';
+  row.dataset.idx = idx;
+  const contacto = [p.telefono, p.correo].filter(Boolean).join(' · ') || '<span style="color:var(--ink-soft)">sin dato</span>';
+  row.innerHTML = `
+    <td><b>${esc(p.nombre)}</b><div class="meta-line">${esc(p.direccion || '')}</div></td>
+    <td class="score-cell">${p.score}/100<span class="cov">cobertura ${p.cobertura.toFixed(1)}</span></td>
+    <td><span class="badge ${p.prioridad}">${p.prioridad}</span>${p.decisiva ? ' <span class="badge decisiva">decisiva</span>' : ''}</td>
+    <td><span class="badge conf-${p.confianza}">${p.confianza}</span></td>
+    <td>${esc(p.senal_principal)}</td>
+    <td>${contacto}</td>
+  `;
+  tbody.appendChild(row);
+
+  const detail = document.createElement('tr');
+  detail.className = 'detail-row';
+  const sitioLine = p.sitio ? `<div class="meta-line"><b>Sitio:</b> <a href="${esc(p.sitio)}" target="_blank" rel="noopener">${esc(p.sitio)}</a></div>` : `<div class="meta-line"><b>Sitio:</b> sin sitio web encontrado</div>`;
+  const msgHtml = p.mensaje
+    ? `<div class="msg-block" id="msg-${idx}"><span class="label">Mensaje de contacto</span>${esc(p.mensaje)}<br><button class="copy-btn" data-idx="${idx}">Copiar mensaje</button></div>`
+    : `<div class="msg-empty">Sin mensaje de contacto generado: ${p.prioridad === 'baja' ? "la prioridad de este prospecto (baja) no cumple el umbral requerido." : "confianza de contacto baja — no se redacta outreach sobre un dato que no se puede citar."}</div>`;
+  detail.innerHTML = `<td colspan="6"><div class="detail-inner">
+    ${sitioLine}
+    <div class="meta-line"><b>Confianza del contacto:</b> ${esc(p.confianza)} — ${esc(p.confianza_motivo)}</div>
+    <div class="detail-grid">
+      ${p.senales.map(s => `
+        <div class="signal ${s.d ? 'is-decisive' : ''}">
+          <div class="name">${esc(s.n)}${s.d ? ' · decisiva' : ''}</div>
+          ${valBadge(s.v)}
+          <div class="ev">${esc(s.e)}${s.u ? ' — <a href="'+esc(s.u)+'" target="_blank" rel="noopener">fuente</a>' : ''}</div>
+        </div>
+      `).join('')}
+    </div>
+    ${msgHtml}
+  </div></td>`;
+  tbody.appendChild(detail);
+
+  row.addEventListener('click', () => detail.classList.toggle('open'));
+});
+
+tbody.addEventListener('click', (ev) => {
+  const btn = ev.target.closest('.copy-btn');
+  if (!btn) return;
+  ev.stopPropagation();
+  const idx = btn.dataset.idx;
+  const text = DATA[idx].mensaje;
+  navigator.clipboard.writeText(text).then(() => {
+    const original = btn.textContent;
+    btn.textContent = 'Copiado';
+    setTimeout(() => { btn.textContent = original; }, 1500);
+  }).catch(() => {
+    btn.textContent = 'No se pudo copiar';
+  });
+});
+</script>
+</body>
+</html>
